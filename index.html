@@ -1,4 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Oni Duel</title>
 <meta name="claude:search" content="Oni Duel is a samurai boss fight game. Read the big enemy's stance, then deflect, jump and attack with on-screen buttons or the keyboard. Parry-timing action on a dusk red and indigo stage.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -33,6 +38,8 @@ textarea{font:14px system-ui,sans-serif;color:var(--paper);background:var(--pane
 #def{border-color:var(--gold)!important}#jmp{border-color:var(--blue)!important}#atk{border-color:var(--red)!important}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
+</head>
+<body>
 <div id="app">
  <div class="row"><h1>The Red Oni</h1><span class="pips" id="lives" aria-label="Oni lives"></span></div>
  <div class="row"><span class="lab">Health</span><div class="bar"><i id="hp"></i></div></div>
@@ -68,7 +75,7 @@ function spark(x,y,n,c){for(let k=0;k<n;k++){const a=Math.random()*7,v=1+Math.ra
 function hud(){$('hp').style.transform=`scaleX(${Math.max(0,S.hp)/100})`;$('po').style.transform=`scaleX(${Math.min(100,S.po)/100})`;$('lives').textContent='●'.repeat(S.lives)+'○'.repeat(2-S.lives);$('me').textContent='♥'.repeat(S.me)+'♡'.repeat(5-S.me)}
 function end(win){S.run=false;let extra='';if(win){const s=Math.round(S.t/100)/10;if(!best||s<best){best=s;try{localStorage.setItem('oniBest',s)}catch(e){}}extra=`<br>Time ${s}s. Best ${best}s.`}
  $('title').textContent=win?'The Oni falls':'You have fallen';$('msg').innerHTML=`Perfect deflects: ${S.perf}${extra}`;$('go').textContent='Fight again';
- $('stext').value=`I defeated the Red Oni in ${Math.round(S.t/100)/10}s with ${S.perf} perfect deflects. Can you do better?\nhttps://claude.ai/artifact/7s9kbw6GhS6UFSq8Um5ffT`;
+ $('stext').value=`I defeated the Red Oni in ${Math.round(S.t/100)/10}s with ${S.perf} perfect deflects. Can you do better?`;
  $('share').hidden=!win;$('share').textContent='Share result';$('stext').hidden=true;$('over').hidden=false}
 function loseLife(which){S.lives--;if(which==='hp')S.hp=100;else S.po=0;beep(90,.8,'sawtooth',.25);S.shake=16;
  if(S.lives<=0){hud();end(true);return}
@@ -161,14 +168,16 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;
 let last=0;function frame(now){const dt=Math.min(50,now-last);last=now;if(S.run&&!document.hidden)update(dt);else if(!S.run&&$('over').hidden===false)S.t+=0;draw();requestAnimationFrame(frame)}
 function start(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}S=fresh();S.run=true;hud();$('over').hidden=true}
 $('go').onclick=start;
-$('share').onclick=()=>{const t=$('stext'),fail=()=>{t.hidden=false;t.focus();t.select();$('share').textContent='Press and hold the text to copy'};
- try{navigator.clipboard.writeText(t.value).then(()=>{$('share').textContent='Copied. Paste it to a friend'},fail)}catch(e){fail()}};
-$('hint').onclick=e=>{hint=!hint;e.target.textContent='Timing flash: '+(hint?'on':'off')};
-$('snd').onclick=e=>{sound=!sound;e.target.textContent='Sound: '+(sound?'on':'off')};
-for(const k of['jmp','def','atk']){$(k).addEventListener('pointerdown',e=>{e.preventDefault();press(k)});$(k).addEventListener('contextmenu',e=>e.preventDefault())}
+/* hosted copy (GitHub Pages etc) shares its own address; inside Claude, the Claude page */
+const own=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
+const link=()=>own?location.href.split('#')[0]:'https://claude.ai/artifact/7s9kbw6GhS6UFSq8Um5ffT';
+$('share').onclick=()=>{const t=$('stext'),msg=t.value.split('\n')[0],full=msg+'\n'+link();
+ const fail=()=>{t.value=full;t.hidden=false;t.focus();t.select();$('share').textContent='Press and hold the text to copy'};
+ const copy=()=>{try{navigator.clipboard.writeText(full).then(()=>{$('share').textContent='Copied. Paste it to a friend'},fail)}catch(e){fail()}};
+ if(own&&navigator.share)navigator.share({title:'Oni Duel',text:msg,url:link()}).catch(e=>{if(e.name!=='AbortError')copy()});else copy()};
 const KEYS={ArrowUp:'jmp',w:'jmp',' ':'def',ArrowDown:'def',k:'def',j:'jmp',l:'atk',ArrowRight:'atk'};
 addEventListener('keydown',e=>{const k=KEYS[e.key];if(k&&S.run){e.preventDefault();if(!e.repeat)press(k)}});
 S=fresh();hud();requestAnimationFrame(frame);
 </script>
-
-</body></html>
+</body>
+</html>
